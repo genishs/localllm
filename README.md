@@ -29,11 +29,13 @@ Windows PC                                   Strix Halo 서버
 | 메모리 | 64GB LPDDR5X 통합 메모리 (OS 인식 60.94GiB), 전용 VRAM 0.5GiB, GPU 공유 메모리(GTT) 56GiB |
 | 저장장치 | NVMe 2TB (모델) + NVMe 1TB (OS) |
 | OS / 실행기 | Ubuntu 26.04.1 LTS (커널 7.0) / llama.cpp b11701, Vulkan (Mesa 26.0.8 RADV) |
-| 클라이언트 | Windows 10/11 x64, PowerShell 5.1+, 서버와 같은 LAN 에서 TCP 8080 접속 가능 |
+| 클라이언트 | Windows 10/11 x64, Linux (x86_64 / aarch64), 서버와 같은 LAN 에서 TCP 8080 접속 가능 |
 
 자세한 내용과 서버를 따라 만들 때의 기준: [docs/hardware.md](docs/hardware.md).
 
-## 빠른 설치 (새 Windows PC)
+## 빠른 설치
+
+### 🪟 Windows PC
 
 PowerShell 에서 **한 줄**:
 
@@ -41,25 +43,38 @@ PowerShell 에서 **한 줄**:
 irm https://raw.githubusercontent.com/genishs/localllm/main/client/windows/install.ps1 | iex
 ```
 
-미리 준비할 것:
-- **서버 주소(IP)** - 설치 중에 입력한다(스크립트에 박혀 있지 않다). 서버에서 `~/llm-router.sh status` 를 실행하면 마지막 줄에 `접속 주소: http://<IP>:8080` 이 나온다(`hostname -I` 도 된다). IP 만 입력해도 되고, `IP:포트`·호스트 이름·전체 URL 도 받는다.
-- **API 키** - 서버 소유자에게 안전한 경로로 받는다. 입력은 화면에 보이지 않고, 사용자 환경변수 `LLM_KEY` 에만 저장되며, 설정 파일에는 `{env:LLM_KEY}` 로만 적힌다.
-- 서버 방화벽에서 **이 PC 의 IP 허용**. 접속에 실패하면 스크립트가 이 PC 의 IP 와 서버에서 실행할 명령(`~/llm-allow.sh <IP>`)을 보여 주고 끝난다 - 허용한 뒤 같은 명령을 다시 실행하면 된다.
-
-설치 스크립트가 하는 일(다시 실행해도 안전하다):
-1. 서버 주소 입력(이전에 쓴 값이 기본값) -> 사용자 환경변수 `LLM_URL`.
-2. API 키 입력 -> `GET /v1/models` 로 확인(401 이면 최대 3번 다시 묻는다).
-3. opencode **v1.18.35** 설치 - GitHub 릴리스에서 받아 **sha256 검증**, 이 CPU 에서 안 돌면 baseline 빌드로 대체.
-4. 서버의 모델 목록으로 opencode 설정을 쓴다. 기존 `opencode.json` 이 있으면 **관리하는 키만 바꾸고**(`$schema` · `provider.halo` · `enabled_providers` · `share` · `autoupdate` · `model` · `permission`) 나머지(theme, keybinds, 다른 제공자 등)는 그대로 둔다. 외부 제공자는 차단(`enabled_providers: ["halo"]`)하고 공유는 끈다. 자동 업데이트도 끈다(`autoupdate: false` + 사용자 환경변수 `OPENCODE_DISABLE_AUTOUPDATE=true`, [아래](#업데이트-안내가-뜨거나-업데이트가-실패할-때)). `permission` 은 기존 값을 유지(없으면 수정·명령 모두 `ask`), 기본 모델은 쓰던 `halo/...` 모델이 서버에 있으면 유지하고 아니면 `halo/cn`. 모델마다 문맥 크기가 다르면 맞춰 쓴다(32K 모델은 32768). 바꾸기 전 설정은 `.bak-날짜` 로 백업하고, 쓰기 전에 JSON 을 다시 읽어 검증한다.
-5. 작업 폴더 선택 + 바탕화면 실행 파일 `opencode-local.bat`.
-6. 사용법 안내, 바로 시작할지 묻기.
-
-인터넷에서 받은 스크립트를 바로 실행하는 방식이라, 먼저 읽어 보고 싶다면 파일로 저장해서 실행한다:
-
+파일로 저장해서 실행:
 ```powershell
 irm https://raw.githubusercontent.com/genishs/localllm/main/client/windows/install.ps1 -OutFile install.ps1
 powershell -ExecutionPolicy Bypass -File install.ps1
 ```
+
+### 🐧 Linux PC (Ubuntu, Debian, Fedora, Arch 등)
+
+터미널(Bash)에서 **한 줄**:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/genishs/localllm/main/client/linux/install.sh | bash
+```
+
+파일로 저장해서 실행:
+```bash
+curl -fsSL https://raw.githubusercontent.com/genishs/localllm/main/client/linux/install.sh -o install.sh
+bash install.sh
+```
+
+미리 준비할 것:
+- **서버 주소(IP)** - 설치 중에 입력한다(스크립트에 박혀 있지 않다). 서버에서 `~/llm-router.sh status` 를 실행하면 마지막 줄에 `접속 주소: http://<IP>:8080` 이 나온다(`hostname -I` 도 된다). IP 만 입력해도 되고, `IP:포트`·호스트 이름·전체 URL 도 받는다.
+- **API 키** - 서버 소유자에게 안전한 경로로 받는다. 입력은 화면에 보이지 않고, 환경변수 `LLM_KEY` 에만 저장되며, 설정 파일에는 `{env:LLM_KEY}` 로만 적힌다.
+- 서버 방화벽에서 **이 PC 의 IP 허용**. 접속에 실패하면 스크립트가 이 PC 의 IP 와 서버에서 실행할 명령(`~/llm-allow.sh <IP>`)을 보여 주고 끝난다 - 허용한 뒤 같은 명령을 다시 실행하면 된다.
+
+설치 스크립트가 하는 일(다시 실행해도 안전하다):
+1. 서버 주소 입력(이전에 쓴 값이 기본값) -> 환경변수 `LLM_URL`.
+2. API 키 입력 -> `GET /v1/models` 로 확인(401 이면 최대 3번 다시 묻는다).
+3. opencode **v1.18.35** 설치 - GitHub 릴리스에서 받아 **sha256 검증** (x86_64 표준/baseline 및 arm64 자동 판별).
+4. 서버의 모델 목록으로 opencode 설정을 쓴다. 기존 `opencode.json` 이 있으면 **관리하는 키만 바꾸고**(`$schema` · `provider.halo` · `enabled_providers` · `share` · `autoupdate` · `model` · `permission`) 나머지(theme, keybinds, 다른 제공자 등)는 그대로 둔다. 외부 제공자는 차단(`enabled_providers: ["halo"]`)하고 공유는 끈다. 자동 업데이트도 끈다(`autoupdate: false` + 환경변수 `OPENCODE_DISABLE_AUTOUPDATE=true`). `permission` 은 기존 값을 유지(없으면 수정·명령 모두 `ask`), 기본 모델은 `halo/cn`. 모델별 문맥 크기(tiel: 256K, c7/c7r/c1: 32K)를 맞춤 적용.
+5. 작업 폴더 선택 + 실행 스크립트(Windows: `opencode-local.bat` / Linux: `~/.local/bin/opencode-local`, 데스크톱 바로가기).
+6. 사용법 안내, 바로 시작할지 묻기.
 
 ## 15개 모델
 

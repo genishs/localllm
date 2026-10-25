@@ -20,3 +20,8 @@ lfm	main	current	LiquidAI/LFM2.5-24B-A2B-GGUF	LFM2.5-24B-A2B-Q8_0.gguf	254937326
 mcv	main	current	openbmb/MiniCPM-V-4.7-35B-A3B-gguf	MiniCPM-V-4_7-35B-A3B-Q6_K.gguf	28513556640	fcbe98ad681730bc66828591c34761c2c266d54d4ffe7c0ae35e54e3ee7b4343	minicpm-v47
 mcv	mmproj	current	openbmb/MiniCPM-V-4.7-35B-A3B-gguf	mmproj-model-f16.gguf	1119575840	bff3b688e14c300eca273092c37c50a0ddfcc2054e079af1a0480edeed5d20f1	minicpm-v47
 mcv	draft	current	openbmb/MiniCPM-V-4.7-35B-A3B-DSpark-gguf	dspark-MiniCPM-V-4_7-35B-A3B-Q8_0.gguf	424572928	9d23bebd6079cace8bb059411c13d9c2b42680b221e87febb842c05b39660e6c	minicpm-v47
+
+ex45	main	current	LGAI-EXAONE/EXAONE-4.5-33B-GGUF	EXAONE-4.5-33B-Q4_K_M.gguf	20047839424	5ba3839b67dcee5618ea7b2206cedc8f9e2ec90fbcec3c95a8cc8b33967f6baf	exaone45
+ex45	mmproj	current	LGAI-EXAONE/EXAONE-4.5-33B-GGUF	mmproj-EXAONE-4.5-33B-BF16.gguf	2579038816	727c683a9d549b3dc25b1b103ec9384b134bc7c15c3a3df75f25336810fcacc1	exaone45
+tiel	main	current	peculiar-ragdoll/Cyber-Tiel-Coder-35B-A3B-GGUF	Cyber-Tiel-Coder-35B-A3B-UD-Q4_K_M.gguf	22134551552	fb4bc6c873afb6106b5eacc670a06fcd45052228c858de812d0426c8cea536dc	cybertiel
+tiel	draft	current	peculiar-ragdoll/Cyber-Tiel-Coder-35B-A3B-GGUF	mtp-Cyber-Tiel-Coder-35B-A3B.gguf	1481065248	34f22d95765353f538f035119d7a73fda72b3ac1a4dd083e234d5eb10e5ae341	cybertiel

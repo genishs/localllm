@@ -53,6 +53,8 @@ $Known = @{
   c7   = @{ name = "Qwen2.5-Coder-7B | Q8_0 [32K context]"; context = 32768 }
   c7r  = @{ name = "Qwen2.5-Coder-7B + React LoRA | Q8_0 [32K context]"; context = 32768 }
   c1   = @{ name = "Qwen2.5-Coder-1.5B | F16 [32K context]"; context = 32768 }
+  ex45 = @{ name = "EXAONE-4.5-33B | Q4_K_M + Vision" }
+  tiel = @{ name = "Cyber-Tiel-Coder-35B-A3B | UD-Q4_K_M + MTP" }
 }
 
 function Ok($m)   { Write-Host "   OK  $m" -ForegroundColor Green }

@@ -55,6 +55,8 @@ $Known = @{
   c1   = @{ name = "Qwen2.5-Coder-1.5B | F16 [32K context]"; context = 32768 }
   ex45 = @{ name = "EXAONE-4.5-33B | Q4_K_M + Vision" }
   tiel = @{ name = "Cyber-Tiel-Coder-35B-A3B | UD-Q4_K_M + MTP" }
+  nsv  = @{ name = "NVIDIA Nemotron 3.5 Super-VL 120B-A12B | UD-IQ3_XXS [needs 59GiB GTT]" }
+  rip  = @{ name = "Ripple-65B Preview (dense) | AD-Q4_K_M [needs llama.cpp b12604]" }
 }
 
 function Ok($m)   { Write-Host "   OK  $m" -ForegroundColor Green }

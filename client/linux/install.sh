@@ -332,7 +332,7 @@ config_path = os.path.expanduser("$CONFIG_FILE")
 server_url = "$URL"
 model_ids = "$MODEL_IDS".split()
 
-# Model metadata table (17 models)
+# Model metadata table (19 models)
 known = {
     "cn":   {"name": "Qwen3-Coder-Next 80B-A3B | Q4_K_M"},
     "q36":  {"name": "Qwen3.6-35B-A3B | UD-Q6_K + MTP"},
@@ -350,7 +350,9 @@ known = {
     "c7r":  {"name": "Qwen2.5-Coder-7B + React LoRA | Q8_0 [32K context]", "context": 32768},
     "c1":   {"name": "Qwen2.5-Coder-1.5B | F16 [32K context]", "context": 32768},
     "ex45": {"name": "EXAONE-4.5-33B | Q4_K_M + Vision"},
-    "tiel": {"name": "Cyber-Tiel-Coder-35B-A3B | UD-Q4_K_M + MTP", "context": 262144}
+    "tiel": {"name": "Cyber-Tiel-Coder-35B-A3B | UD-Q4_K_M + MTP", "context": 262144},
+    "nsv":  {"name": "NVIDIA Nemotron 3.5 Super-VL 120B-A12B | UD-IQ3_XXS [needs 59GiB GTT]"},
+    "rip":  {"name": "Ripple-65B Preview (dense) | AD-Q4_K_M [needs llama.cpp b12604]"}
 }
 
 old = {}

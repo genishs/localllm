@@ -1,6 +1,6 @@
 # 모델 카탈로그
 
-서버(router)가 한 포트에서 골라 주는 모델 **35종**(2026-12-03 기준)과, 받아 봤지만 쓰지 않는 모델의 사유.
+서버(router)가 한 포트에서 골라 주는 모델 **32종**(2026-12-04 기준, 보류 3종 별도)과, 받아 봤지만 쓰지 않는 모델의 사유.
 앞부분 15종은 2026-10-17 표준 시험을 마친 모델이고, [2026-11~12 에 추가한 20종](#2026-1112-에-추가한-모델-20종)은 문서 뒷부분에 따로 모았다(대부분 로드 시험 전).
 전체 목록을 정렬해 보려면 `server/models.tsv` 를 표 계산기로 열면 된다.
 수치는 서버 로그와 자체 시험 하네스에서 집계한 값이며, 실전 과제는 모델당 1회(n=1)다 - 경향으로만 읽는다.
@@ -284,35 +284,37 @@ router 에 올려 두었지만 일상 사용은 권하지 않는 모델. 비교 
 
 # 2026-11~12 에 추가한 모델 (20종)
 
-`ex45` `tiel` `rip` `nsv` 는 11월에 넣어 실측이 있다(표준 시험 하네스는 아님). 나머지 16종은 12-03 에 받았거나 받는 중이며 **로드 시험 전**이다 —
-router 에 등록돼 있어 목록에는 보이지만, 엔진이 새 구조를 지원하는지 아직 모른다. 시험이 끝나면 「실측」「상태」를 채운다.
+router 엔진은 2026-12-04 에 **b12950** 으로 올렸다([엔진 비교](benchmarks.md#엔진-비교-b11701-대-b12950-2026-12-04)).
+- 실측 있음: 아래 표의 「실측」 칸. 12-04 엔진 비교는 짧은 한국어 요약 1회라 품질 판단에는 부족하다.
+- **보류**(`raon` `hcx` `solar`): 공식 llama.cpp 가 아직 구조를 모른다. router 에서 빼 [`server/llm-presets-hold.ini`](../server/llm-presets-hold.ini) 로 옮겼고, 파일은 SSD 에 남아 있다. 제작사 포크를 빌드하면 쓸 수 있다.
+- 로드 시험 전: `orn122` `ling` `ink` `g31` `g26` `nlt` `gran` `sage` `dsv` (12-04 새벽 다운로드).
 
 - 모델 파일은 외장 SSD(NTFS, `/mnt/models`)의 `gguf-work/<폴더>/` 에 있다. 폴더 이름은 [`server/models.tsv`](../server/models.tsv) 의 `dir` 열.
 - 「GiB」는 2^30 바이트다(위쪽 15종 표의 GB 는 10^9 바이트).
-- 크기가 GPU 한도(GTT 56GiB, 늘리면 59GiB)를 넘는 모델: `solar`(경계선) · `dsv`(본체 2배 — 디스크에서 읽으며 돈다).
+- 크기가 GPU 한도(GTT 56GiB, 늘리면 59GiB)를 넘는 모델: `dsv`(본체 2배 — 디스크에서 읽으며 돈다).
 
-| 별칭 | 모델 | 만든 곳 · 공개 | 구조 | 양자화 · 크기 | 엔진 | 실측 | 상태 |
-|---|---|---|---|---|---|---|---|
-| `ex45` | EXAONE-4.5-33B | LG AI연구원 · 2026-04-04 | dense 33B, 네이티브 비전-언어(VLM) | Q4_K_M · 18.7GiB + mmproj 2.4GiB | b11701 | 11월 대회 생성 9.7 t/s | 실측 있음 |
-| `tiel` | Cyber-Tiel-Coder-35B-A3B | peculiar-ragdoll · GGUF 2026-08-31 | MoE 3B 활성 | UD-Q4_K_M · 20.6GiB + MTP 1.4GiB | b11701 | 11월 대회 생성 52.6 t/s | 실측 있음 |
-| `rip` | Ripple-65B Preview | Ricursive Intelligence · 2026-11-04 | dense 65B | AD-Q4_K_M · 37.6GiB | b12167 이상 필요(PR #31692) | 생성 5.2 t/s · 읽기 138 t/s · GTT 43.1G (b12604) | 실측 있음 |
-| `nsv` | NVIDIA Nemotron 3.5 Super-VL 120B-A12B | NVIDIA · GGUF 2026-10-14 | 하이브리드 Mamba-Transformer MoE | UD-IQ3_XXS · 3조각 55.7GiB | b11701 | 생성 20.5 t/s · 읽기 305 t/s · 64K 에서 GTT 54.9G (2026-11-30) | 실측 있음 |
-| `ms4` | Mistral Small 4 119B | Mistral AI · 2026-03-17(GGUF) | 119B (arch mistral4) | UD-IQ3_S · 41.4GiB + mmproj F16 0.8GiB | 미확인 | — | 받음 · 로드 시험 전 |
-| `rip5` | Ripple-65B Preview (Q5) | Ricursive Intelligence · 2026-11-04 | dense 65B | AD-Q5_K_M · 44.6GiB | b12167 이상 필요 | — | 받음 · 로드 시험 전 |
-| `glm` | GLM-5.3-Flash Coder RCO-152E | Z.ai(원본) · lapadatbogdan(가지치기) · 2026-10-13 | 원본 321B-A18B 에서 전문가 152/288 만 남긴 ~170B-A17B 코딩 특화판 | IQ2_XXS-downIQ2_S · 2조각 47.3GiB | 미확인 | — | 받음 · 로드 시험 전 |
-| `raon` | Raon-1 mini | KRAFTON · 2026-11-24 | 28.8B-A4.3B MoE | Q8_0 · 28.6GiB | 미확인(새 구조) | — | 받음 · 로드 시험 전 |
-| `flint` | Flint 1.1 | Recursive · 2026-12-02 | 39.8B-A2.5B MoE | Q8_0 · 39.4GiB | 미확인 | — | 받음 · 로드 시험 전 |
-| `hcx` | HyperCLOVA X SEED Think 32B | NAVER · GGUF 2026-01-13 | dense 33B 생각 모델 | Q4_K_M · 19.9GiB + mmproj 1.3GiB | 미확인 | — | 받음 · 로드 시험 전 |
-| `solar` | Solar Open 2 250B-A15B | Upstage · 2026-07-23(GGUF) | 250B-A15B MoE | IQ1_M · 2조각 56.3GiB | 미확인 | — | 받는 중 (12-04 새벽 완료 예정) |
-| `orn122` | Ornith-1.5-122B | ornith-ai · 2026-10-16 | 125B MoE | UD-IQ3_XXS · 46.1GiB | 미확인(orn 과 같은 구조면 b11701) | — | 받는 중 (12-04 새벽 완료 예정) |
-| `ling` | Ling-3.0-flash | inclusionAI · 2026-08-02 | 124B-A5.1B MoE(1/64 희소) | AD-IQ2_M · 2조각 45.7GiB | 🔴 KDA 지원 시험 필요 | — | 받는 중 (12-04 새벽 완료 예정) |
-| `ink` | Inkling 2 Mini | Thinking Machines · 2026-11-17 | 26.4B MoE | UD-Q8_K_XL · 21.3GiB + mmproj F16 0.6GiB | 미확인(층 반복 구조) | — | 받는 중 (12-04 새벽 완료 예정) |
-| `g31` | Gemma 4 31B it | Google · 2026-03-11 | dense 31B | Q8_0 · 30.4GiB + mmproj F16 1.1GiB + MTP 초안 0.5GiB | 미확인 | — | 받는 중 (12-04 새벽 완료 예정) |
-| `g26` | Gemma 4 26B-A4B it | Google · 2026-03-11 | 26B MoE | 공식 QAT q4_0 · 13.4GiB + mmproj 1.1GiB | 미확인 | — | 받는 중 (12-04 새벽 완료 예정) |
-| `nlt` | NVIDIA Nemotron 3.5 Lightning 30B-A3B | NVIDIA · 2026-08-01 | 30B-A3B 하이브리드 Mamba MoE | Q8_0 · 31.3GiB + MTP 초안 2.0GiB | 미확인 | — | 받는 중 (12-04 새벽 완료 예정) |
-| `gran` | IBM Granite 4.2 30B | IBM · 2026-08-07 | dense 30B 추론 모델 | Q8_0 · 29.0GiB | 미확인 | — | 받는 중 (12-04 새벽 완료 예정) |
-| `sage` | Sage-A1.5 | InternScience · 2026-10-15 | 36B | Q8_0 · 35.2GiB + mmproj 0.8GiB | 미확인 | — | 받는 중 (12-04 새벽 완료 예정) |
-| `dsv` | DeepSeek-V4.1-Flash-1017 | DeepSeek(원본) · ISTA-DASLab(압축) · 2026-10-17 | 전체 763B | GSQ-RCO IQ1_M(1.75bpw) · 본체 5조각 112.4GiB + Engram(IQ4_NL) 103.0GiB = 215.4GiB | b11870 이상 필요 | — | 받는 중 (12-04 새벽 완료 예정) |
+| 별칭 | 모델 | 만든 곳 · 공개 | 구조 | 양자화 · 크기 | 실측 | 상태 |
+|---|---|---|---|---|---|---|
+| `ex45` | EXAONE-4.5-33B | LG AI연구원 · 2026-04-04 | dense 33B, 네이티브 비전-언어(VLM) | Q4_K_M · 18.7GiB + mmproj 2.4GiB | 11월 대회 생성 9.7 t/s | 실측 있음 |
+| `tiel` | Cyber-Tiel-Coder-35B-A3B | peculiar-ragdoll · GGUF 2026-08-31 | MoE 3B 활성 | UD-Q4_K_M · 20.6GiB + MTP 1.4GiB | 11월 대회 생성 52.6 t/s | 실측 있음 |
+| `rip` | Ripple-65B Preview | Ricursive Intelligence · 2026-11-04 | dense 65B | AD-Q4_K_M · 37.6GiB | 생성 5.2 t/s · 읽기 138 t/s · GTT 43.1G (b12604) · 12-04 엔진 비교(한국어 요약, b12950) 읽기 123 / 생성 5.2 | 실측 있음 |
+| `nsv` | NVIDIA Nemotron 3.5 Super-VL 120B-A12B | NVIDIA · GGUF 2026-10-14 | 하이브리드 Mamba-Transformer MoE | UD-IQ3_XXS · 3조각 55.7GiB | 생성 20.5 t/s · 읽기 305 t/s · 64K 에서 GTT 54.9G (2026-11-30, b11701) · 12-04 b12950 읽기 238 / 생성 20.6 | 실측 있음 |
+| `ms4` | Mistral Small 4 119B | Mistral AI · 2026-03-17(GGUF) | 119B (arch mistral4) | UD-IQ3_S · 41.4GiB + mmproj F16 0.8GiB | 12-04 엔진 비교(한국어 요약, b12950) 읽기 347 / 생성 31.7 t/s · GTT 43.7G · 한국어 정상 | 실측 있음 |
+| `rip5` | Ripple-65B Preview (Q5) | Ricursive Intelligence · 2026-11-04 | dense 65B | AD-Q5_K_M · 44.6GiB | 12-04 엔진 비교(한국어 요약, b12950) 읽기 118 / 생성 4.5 t/s · GTT 50.4G | 실측 있음 |
+| `glm` | GLM-5.3-Flash Coder RCO-152E | Z.ai(원본) · lapadatbogdan(가지치기) · 2026-10-13 | 원본 321B-A18B 에서 전문가 152/288 만 남긴 ~170B-A17B 코딩 특화판 | IQ2_XXS-downIQ2_S · 2조각 47.3GiB | 12-04 엔진 비교(한국어 요약, b12950) 읽기 176 / 생성 15.3 t/s · GTT 50.0G · 생각이 384토큰을 넘겨 답은 미확인 | 실측 있음 |
+| `raon` | Raon-1 mini | KRAFTON · 2026-11-24 | 28.8B-A4.3B MoE | Q8_0 · 28.6GiB | — | 🔴 보류 — 본 엔진 미지원(llm-presets-hold.ini) |
+| `flint` | Flint 1.1 | Recursive · 2026-12-02 | 39.8B-A2.5B MoE | Q8_0 · 39.4GiB | 12-04 엔진 비교(한국어 요약, b12950) 읽기 1077 / 생성 50.7 t/s · GTT 41.4G · 생각이 384토큰을 넘겨 답은 미확인 | 실측 있음 |
+| `hcx` | HyperCLOVA X SEED Think 32B | NAVER · GGUF 2026-01-13 | dense 33B 생각 모델 | Q4_K_M · 19.9GiB + mmproj 1.3GiB | — | 🔴 보류 — 본 엔진 미지원(llm-presets-hold.ini) |
+| `solar` | Solar Open 2 250B-A15B | Upstage · 2026-07-23(GGUF) | 250B-A15B MoE | IQ1_M · 2조각 56.3GiB | — | 🔴 보류 — 본 엔진 미지원(llm-presets-hold.ini) |
+| `orn122` | Ornith-1.5-122B | ornith-ai · 2026-10-16 | 125B MoE | UD-IQ3_XXS · 46.1GiB | — | 받는 중 |
+| `ling` | Ling-3.0-flash | inclusionAI · 2026-08-02 | 124B-A5.1B MoE(1/64 희소) | AD-IQ2_M · 2조각 45.7GiB | — | 받는 중 |
+| `ink` | Inkling 2 Mini | Thinking Machines · 2026-11-17 | 26.4B MoE | UD-Q8_K_XL · 21.3GiB + mmproj F16 0.6GiB | — | 받는 중 |
+| `g31` | Gemma 4 31B it | Google · 2026-03-11 | dense 31B | Q8_0 · 30.4GiB + mmproj F16 1.1GiB + MTP 초안 0.5GiB | — | 받는 중 |
+| `g26` | Gemma 4 26B-A4B it | Google · 2026-03-11 | 26B MoE | 공식 QAT q4_0 · 13.4GiB + mmproj 1.1GiB | — | 받는 중 |
+| `nlt` | NVIDIA Nemotron 3.5 Lightning 30B-A3B | NVIDIA · 2026-08-01 | 30B-A3B 하이브리드 Mamba MoE | Q8_0 · 31.3GiB + MTP 초안 2.0GiB | — | 받는 중 |
+| `gran` | IBM Granite 4.2 30B | IBM · 2026-08-07 | dense 30B 추론 모델 | Q8_0 · 29.0GiB | — | 받는 중 |
+| `sage` | Sage-A1.5 | InternScience · 2026-10-15 | 36B | Q8_0 · 35.2GiB + mmproj 0.8GiB | — | 받는 중 |
+| `dsv` | DeepSeek-V4.1-Flash-1017 | DeepSeek(원본) · ISTA-DASLab(압축) · 2026-10-17 | 전체 763B | GSQ-RCO IQ1_M(1.75bpw) · 본체 5조각 112.4GiB + Engram(IQ4_NL) 103.0GiB = 215.4GiB | — | 받는 중 |
 
 ## ex45 - EXAONE-4.5-33B
 
@@ -366,8 +368,8 @@ router 에 등록돼 있어 목록에는 보이지만, 엔진이 새 구조를 �
 | 출처 | https://huggingface.co/AtomicChat/Ripple-65B-Preview-GGUF |
 | 가속 | 없음 |
 | 문맥 | 64K |
-| 엔진 | **b12167 이상 필요**(PR #31692) — router 의 b11701 로는 로드 실패 |
-| 실측 | 생성 5.2 t/s · 읽기 138 t/s · GTT 43.1G (b12604) |
+| 엔진 | b12167 이상 — router 엔진 b12950 에서 열린다(12-04) |
+| 실측 | 생성 5.2 t/s · 읽기 138 t/s · GTT 43.1G (b12604) · 12-04 엔진 비교(한국어 요약, b12950) 읽기 123 / 생성 5.2 |
 | 상태 | 실측 있음 |
 | 메모 | dense 65B 라 이 서버에선 매우 느리다. router 엔진을 올리기 전까지는 별도 실행 필요. |
 
@@ -386,7 +388,7 @@ router 에 등록돼 있어 목록에는 보이지만, 엔진이 새 구조를 �
 | 가속 | 없음 |
 | 문맥 | 64K |
 | 엔진 | b11701 |
-| 실측 | 생성 20.5 t/s · 읽기 305 t/s · 64K 에서 GTT 54.9G (2026-11-30) |
+| 실측 | 생성 20.5 t/s · 읽기 305 t/s · 64K 에서 GTT 54.9G (2026-11-30, b11701) · 12-04 b12950 읽기 238 / 생성 20.6 |
 | 상태 | 실측 있음 |
 | 메모 | **GTT 59GiB 부팅이 필요**하다(기본 56GiB 로는 안 들어감) — [hardware.md](hardware.md). 기본값(cache-ram 8G·체크포인트 32개)이면 RAM 이 불어 OOM → `cache-ram = 0` · `ctx-checkpoints = 8`. |
 
@@ -404,9 +406,9 @@ router 에 등록돼 있어 목록에는 보이지만, 엔진이 새 구조를 �
 | 출처 | https://huggingface.co/unsloth/Mistral-Small-4-119B-2603-GGUF |
 | 가속 | 없음 |
 | 문맥 | 64K |
-| 엔진 | 미확인 |
-| 실측 | 아직 없음 — 로드 시험 후 기록 |
-| 상태 | 받음 · 로드 시험 전 |
+| 엔진 | b12950 (b11701 은 생성 5.3 t/s 로 느림) |
+| 실측 | 12-04 엔진 비교(한국어 요약, b12950) 읽기 347 / 생성 31.7 t/s · GTT 43.7G · 한국어 정상 |
+| 상태 | 실측 있음 |
 | 메모 | 공식 권장 temp 0~0.7 → 0.7. |
 
 ## rip5 - Ripple-65B Preview (Q5)
@@ -423,9 +425,9 @@ router 에 등록돼 있어 목록에는 보이지만, 엔진이 새 구조를 �
 | 출처 | https://huggingface.co/AtomicChat/Ripple-65B-Preview-GGUF |
 | 가속 | 없음 |
 | 문맥 | 64K |
-| 엔진 | **b12167 이상 필요** — rip 과 같음 |
-| 실측 | 아직 없음 — 로드 시험 후 기록 |
-| 상태 | 받음 · 로드 시험 전 |
+| 엔진 | b12167 이상 — router 엔진 b12950 에서 열린다 |
+| 실측 | 12-04 엔진 비교(한국어 요약, b12950) 읽기 118 / 생성 4.5 t/s · GTT 50.4G |
+| 상태 | 실측 있음 |
 | 메모 | rip 보다 한 단계 높은 양자화. rip 과 품질 차이를 비교해 하나만 남길 후보. |
 
 ## glm - GLM-5.3-Flash Coder RCO-152E
@@ -442,9 +444,9 @@ router 에 등록돼 있어 목록에는 보이지만, 엔진이 새 구조를 �
 | 출처 | https://huggingface.co/lapadatbogdan/GLM-5.3-Flash-Coder-RCO-152E-GGUF |
 | 가속 | 없음 |
 | 문맥 | 64K |
-| 엔진 | 미확인 |
-| 실측 | 아직 없음 — 로드 시험 후 기록 |
-| 상태 | 받음 · 로드 시험 전 |
+| 엔진 | b11701·b12950 모두 로드 |
+| 실측 | 12-04 엔진 비교(한국어 요약, b12950) 읽기 176 / 생성 15.3 t/s · GTT 50.0G · 생각이 384토큰을 넘겨 답은 미확인 |
+| 상태 | 실측 있음 |
 | 메모 | 제작자 표: Q8 대비 top-token 일치 88.3% · IFEval 83→71. 11-21 에 원본 321B 를 IQ1_M 으로 올렸을 때는 한국어·코드가 무너졌다 — 이번엔 가지치기+2비트. |
 
 ## raon - Raon-1 mini
@@ -461,9 +463,9 @@ router 에 등록돼 있어 목록에는 보이지만, 엔진이 새 구조를 �
 | 출처 | https://huggingface.co/KRAFTON/Raon-1-mini-gguf |
 | 가속 | DFlash2 초안 — 엔진 지원 확인 후 연결 |
 | 문맥 | 64K |
-| 엔진 | 미확인(새 구조) |
+| 엔진 | 🔴 공식 llama.cpp 미지원 — b11701·b12950 모두 done_getting_tensors: expected 736, got 731. Raon 전용 포크 필요(카드) |
 | 실측 | 아직 없음 — 로드 시험 후 기록 |
-| 상태 | 받음 · 로드 시험 전 |
+| 상태 | 🔴 보류 — 본 엔진 미지원(llm-presets-hold.ini) |
 | 메모 | 한국어·에이전트 강점, OpenCode 지원을 카드에 명시. |
 
 ## flint - Flint 1.1
@@ -480,9 +482,9 @@ router 에 등록돼 있어 목록에는 보이지만, 엔진이 새 구조를 �
 | 출처 | https://huggingface.co/unsloth/flint-v1.1-GGUF |
 | 가속 | 없음 |
 | 문맥 | 64K |
-| 엔진 | 미확인 |
-| 실측 | 아직 없음 — 로드 시험 후 기록 |
-| 상태 | 받음 · 로드 시험 전 |
+| 엔진 | b12950 (b11701 로드 실패) |
+| 실측 | 12-04 엔진 비교(한국어 요약, b12950) 읽기 1077 / 생성 50.7 t/s · GTT 41.4G · 생각이 384토큰을 넘겨 답은 미확인 |
+| 상태 | 실측 있음 |
 | 메모 | 카드: Terminal-Bench 2.1 64.5%. 권장 temp 1.0 · top_p 0.95 · top_k 20. |
 
 ## hcx - HyperCLOVA X SEED Think 32B
@@ -499,9 +501,9 @@ router 에 등록돼 있어 목록에는 보이지만, 엔진이 새 구조를 �
 | 출처 | https://huggingface.co/naver-ellm/HyperCLOVAX-SEED-Think-32B-GGUF |
 | 가속 | 없음 |
 | 문맥 | 64K |
-| 엔진 | 미확인 |
+| 엔진 | 🔴 공식 llama.cpp 미지원 — unknown model architecture greenland. NAVER 포크(github.com/NAVER-Cloud-HyperCLOVA-X/llama.cpp) 필요 |
 | 실측 | 아직 없음 — 로드 시험 후 기록 |
-| 상태 | 받음 · 로드 시험 전 |
+| 상태 | 🔴 보류 — 본 엔진 미지원(llm-presets-hold.ini) |
 | 메모 | 한국 「모두의 AI」계열 오픈 모델 중 이 서버에 들어가는 것. |
 
 ## solar - Solar Open 2 250B-A15B
@@ -518,9 +520,9 @@ router 에 등록돼 있어 목록에는 보이지만, 엔진이 새 구조를 �
 | 출처 | https://huggingface.co/prometheusAIR/Solar-Open2-250B-GGUF |
 | 가속 | 없음 |
 | 문맥 | 8K (c = 8192, 메모리 한도 때문) |
-| 엔진 | 미확인 |
+| 엔진 | 🔴 공식 llama.cpp 미지원 — unknown model architecture solar-open2. GGUF 저장소의 패치(solar_open2-llama.cpp.patch)로 직접 빌드 필요 |
 | 실측 | 아직 없음 — 로드 시험 후 기록 |
-| 상태 | 받는 중 (12-04 새벽 완료 예정) |
+| 상태 | 🔴 보류 — 본 엔진 미지원(llm-presets-hold.ini) |
 | 메모 | 🔴 실험용. GTT 59GiB 한도 경계선이고 1.75비트라 품질 붕괴 가능(GLM 11-21 선례). |
 
 ## orn122 - Ornith-1.5-122B
@@ -539,7 +541,7 @@ router 에 등록돼 있어 목록에는 보이지만, 엔진이 새 구조를 �
 | 문맥 | 64K |
 | 엔진 | 미확인(orn 과 같은 구조면 b11701) |
 | 실측 | 아직 없음 — 로드 시험 후 기록 |
-| 상태 | 받는 중 (12-04 새벽 완료 예정) |
+| 상태 | 받는 중 |
 | 메모 | 카드에 SWE-bench·TerminalBench 성적. 평가 샘플링 temp 1.0 · top_p 0.95. |
 
 ## ling - Ling-3.0-flash
@@ -558,7 +560,7 @@ router 에 등록돼 있어 목록에는 보이지만, 엔진이 새 구조를 �
 | 문맥 | 64K |
 | 엔진 | 🔴 KDA 지원 시험 필요 |
 | 실측 | 아직 없음 — 로드 시험 후 기록 |
-| 상태 | 받는 중 (12-04 새벽 완료 예정) |
+| 상태 | 받는 중 |
 | 메모 | 활성 5.1B 라 빠를 것으로 기대. 2.x비트라 품질 확인 필요. 카드 기본 temp 0.6 · top_p 0.95 · top_k 20. |
 
 ## ink - Inkling 2 Mini
@@ -577,7 +579,7 @@ router 에 등록돼 있어 목록에는 보이지만, 엔진이 새 구조를 �
 | 문맥 | 64K |
 | 엔진 | 미확인(층 반복 구조) |
 | 실측 | 아직 없음 — 로드 시험 후 기록 |
-| 상태 | 받는 중 (12-04 새벽 완료 예정) |
+| 상태 | 받는 중 |
 | 메모 | 11월 공개 직후 GGUF 다운로드 수 최상위권. |
 
 ## g31 - Gemma 4 31B it
@@ -596,7 +598,7 @@ router 에 등록돼 있어 목록에는 보이지만, 엔진이 새 구조를 �
 | 문맥 | 64K |
 | 엔진 | 미확인 |
 | 실측 | 아직 없음 — 로드 시험 후 기록 |
-| 상태 | 받는 중 (12-04 새벽 완료 예정) |
+| 상태 | 받는 중 |
 | 메모 | dense 라 느리지만 Q8 품질. 범용 기준선 후보. |
 
 ## g26 - Gemma 4 26B-A4B it
@@ -615,7 +617,7 @@ router 에 등록돼 있어 목록에는 보이지만, 엔진이 새 구조를 �
 | 문맥 | 64K |
 | 엔진 | 미확인 |
 | 실측 | 아직 없음 — 로드 시험 후 기록 |
-| 상태 | 받는 중 (12-04 새벽 완료 예정) |
+| 상태 | 받는 중 |
 | 메모 | 양자화를 염두에 두고 학습한(QAT) 공식 4비트. 작고 빠른 기준선. |
 
 ## nlt - NVIDIA Nemotron 3.5 Lightning 30B-A3B
@@ -634,7 +636,7 @@ router 에 등록돼 있어 목록에는 보이지만, 엔진이 새 구조를 �
 | 문맥 | 64K |
 | 엔진 | 미확인 |
 | 실측 | 아직 없음 — 로드 시험 후 기록 |
-| 상태 | 받는 중 (12-04 새벽 완료 예정) |
+| 상태 | 받는 중 |
 | 메모 | bolt·nsv 와 같은 집안. 하이브리드 Mamba 라 nsv 처럼 `cache-ram = 0` · `ctx-checkpoints = 8`. 카드 권장 temp 1.0 · top_p 0.95. |
 
 ## gran - IBM Granite 4.2 30B
@@ -653,7 +655,7 @@ router 에 등록돼 있어 목록에는 보이지만, 엔진이 새 구조를 �
 | 문맥 | 64K |
 | 엔진 | 미확인 |
 | 실측 | 아직 없음 — 로드 시험 후 기록 |
-| 상태 | 받는 중 (12-04 새벽 완료 예정) |
+| 상태 | 받는 중 |
 | 메모 | 카드가 모든 작업에 temp 1.0 · top_p 0.95 를 필수로 권장. |
 
 ## sage - Sage-A1.5
@@ -672,7 +674,7 @@ router 에 등록돼 있어 목록에는 보이지만, 엔진이 새 구조를 �
 | 문맥 | 64K |
 | 엔진 | 미확인 |
 | 실측 | 아직 없음 — 로드 시험 후 기록 |
-| 상태 | 받는 중 (12-04 새벽 완료 예정) |
+| 상태 | 받는 중 |
 | 메모 | 평가 샘플링 temp 1.0 · top_p 0.95. |
 
 ## dsv - DeepSeek-V4.1-Flash-1017
@@ -689,9 +691,9 @@ router 에 등록돼 있어 목록에는 보이지만, 엔진이 새 구조를 �
 | 출처 | https://huggingface.co/ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-GGUF |
 | 가속 | 없음 |
 | 문맥 | 16K (c = 16384) |
-| 엔진 | **b11870 이상 필요** — router 의 b11701 로는 못 연다 → `server/dsv-run.sh`(b12604) 로 단독 실행 |
+| 엔진 | b11870 이상 — router 엔진 b12950 으로 열 수 있다. 단독 실행은 server/dsv-run.sh |
 | 실측 | 아직 없음 — 로드 시험 후 기록 |
-| 상태 | 받는 중 (12-04 새벽 완료 예정) |
+| 상태 | 받는 중 |
 | 메모 | 🔴 이 서버 최대 도전. 본체가 GPU 한도의 2배라 위쪽 층(16~39) 전문가를 mmap(디스크)에 두고 읽는다 — 외장 SSD 에서는 초당 1토큰 안팎 이하 예상. Engram 은 토큰당 한 줄만 읽어 RAM·VRAM 이 필요 없다. 제작자 표 기준 IQ1_M 이 원본의 98.7%(AIME25·GPQA-D·LCB v6). |
 
 ---

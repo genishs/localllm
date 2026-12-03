@@ -12,8 +12,9 @@ set -uo pipefail
 
 # llama.cpp 공식 사전빌드(Vulkan) - ext4 에 둘 것(NTFS 는 .so 링크가 깨진다).
 # 2026-10-17 b11539 -> b11701: Nemotron 3.5 Bolt(PR #30520)와 MiniCPM-V 4.7(PR #29416)을 읽으려면 b11701 이상이 필요하다.
-# 되돌리기: LLAMA_BIN=$HOME/llama.cpp-bin/b11539/llama-b11539 (bolt 와 mcv 는 못 쓴다)
-BIN="${LLAMA_BIN:-$HOME/llama.cpp-bin/b11701/llama-b11701}"
+# 2026-12-04 b11701 -> b12950: rip·rip5(b12167+)·dsv(b11870+)·flint·ms4 가 열리고 mel 생성이 4배 회복. bolt 는 DFlash 수락률이 떨어져 생성이 절반(docs/benchmarks.md).
+# 되돌리기: LLAMA_BIN=$HOME/llama.cpp-bin/b11701/llama-b11701
+BIN="${LLAMA_BIN:-$HOME/llama.cpp-bin/b12950/llama-b12950}"
 PRESETS="${LLM_PRESETS:-$HOME/llm-presets.ini}"
 UNIT="${LLM_UNIT:-llm-server}"
 LOG="${LLM_LOG:-$HOME/gpu_jobs/logs/llm-server.log}"

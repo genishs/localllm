@@ -13,7 +13,8 @@ AMD Strix Halo 리눅스 서버에서 llama.cpp 를 router 모드로 돌리고, 
 Windows PC                                   Strix Halo 서버
  opencode  --HTTP /v1 + API 키-->  :8080  llama-server (router 모드, llama.cpp b11701 / Vulkan)
  (provider "halo")                          └ 요청의 model 이름으로 모델 선택 (한 번에 1개, 교체 17~80초)
-                                              17종: cn q36 ex45 tiel mg orn mel bolt lfm mcv / fn ff q38 aw c7 c7r c1
+                                              26종: cn q36 ex45 tiel mg orn mel bolt lfm mcv / fn ff q38 aw c7 c7r c1
+                                              + rip nsv (11월) · ms4 rip5 glm raon flint hcx solar (12월, 로드 시험 전)
 ```
 
 - **서버**: llama.cpp b11701(공식 사전빌드, Vulkan 백엔드)의 router 모드. AMD Strix Halo / Radeon 8060S, 64GB 통합 메모리 중 56GB 를 GPU 공유 메모리(GTT)로 쓴다. 포트 8080, API 키 인증, 모델은 한 번에 하나만 올리고 요청의 `model` 이름에 따라 자동 교체한다.

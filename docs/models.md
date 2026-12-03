@@ -1,6 +1,8 @@
 # 모델 카탈로그
 
-서버(router)가 한 포트에서 골라 주는 모델 17종과, 받아 봤지만 쓰지 않는 모델의 사유.
+서버(router)가 한 포트에서 골라 주는 모델 **35종**(2026-12-03 기준)과, 받아 봤지만 쓰지 않는 모델의 사유.
+앞부분 15종은 2026-10-17 표준 시험을 마친 모델이고, [2026-11~12 에 추가한 20종](#2026-1112-에-추가한-모델-20종)은 문서 뒷부분에 따로 모았다(대부분 로드 시험 전).
+전체 목록을 정렬해 보려면 `server/models.tsv` 를 표 계산기로 열면 된다.
 수치는 서버 로그와 자체 시험 하네스에서 집계한 값이며, 실전 과제는 모델당 1회(n=1)다 - 경향으로만 읽는다.
 자세한 시험 내용은 [benchmarks.md](benchmarks.md), 운영 방법은 [server.md](server.md), 라이선스는 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
 
@@ -33,7 +35,7 @@
 \* 표준 시험(2026-10-17, llama.cpp b11701) 값. 생성 = 답을 쓰는 속도, 읽기 = 긴 프롬프트(약 1만 토큰)를 읽는 속도, GTT = 올라간 모델이 쓰는 GPU 공유 메모리.
 `mg` 는 생각 강도 low, `bolt` 는 생각 끔(서버 기본). 작업 중 평균은 이보다 낮을 수 있다(아래 각 모델의 「과거 실측」).
 
-구분: 일반 사용 후보 `cn` `q36` `mg` `orn` `mel` `bolt` `lfm` `mcv`(이미지·영상용) / 실험·비교·기준선용 `fn` `ff` `q38` `aw` `c7` `c7r` `c1` (router 에 올라 있지만 일상 사용을 권하지 않는다). 17종 모두 표준 시험을 마쳤다.
+구분: 일반 사용 후보 `cn` `q36` `mg` `orn` `mel` `bolt` `lfm` `mcv`(이미지·영상용) / 실험·비교·기준선용 `fn` `ff` `q38` `aw` `c7` `c7r` `c1` (router 에 올라 있지만 일상 사용을 권하지 않는다). 15종 모두 표준 시험을 마쳤다.
 
 용어:
 - **MoE / 활성 파라미터**: 전문가 여러 개 중 일부만 토큰마다 쓰는 구조. `A3B` = 활성 3B. 이 서버는 메모리 대역폭이 속도를 정하므로 활성이 작을수록 빠르다.
@@ -280,17 +282,432 @@ router 에 올려 두었지만 일상 사용은 권하지 않는 모델. 비교 
 
 ---
 
+# 2026-11~12 에 추가한 모델 (20종)
+
+`ex45` `tiel` `rip` `nsv` 는 11월에 넣어 실측이 있다(표준 시험 하네스는 아님). 나머지 16종은 12-03 에 받았거나 받는 중이며 **로드 시험 전**이다 —
+router 에 등록돼 있어 목록에는 보이지만, 엔진이 새 구조를 지원하는지 아직 모른다. 시험이 끝나면 「실측」「상태」를 채운다.
+
+- 모델 파일은 외장 SSD(NTFS, `/mnt/models`)의 `gguf-work/<폴더>/` 에 있다. 폴더 이름은 [`server/models.tsv`](../server/models.tsv) 의 `dir` 열.
+- 「GiB」는 2^30 바이트다(위쪽 15종 표의 GB 는 10^9 바이트).
+- 크기가 GPU 한도(GTT 56GiB, 늘리면 59GiB)를 넘는 모델: `solar`(경계선) · `dsv`(본체 2배 — 디스크에서 읽으며 돈다).
+
+| 별칭 | 모델 | 만든 곳 · 공개 | 구조 | 양자화 · 크기 | 엔진 | 실측 | 상태 |
+|---|---|---|---|---|---|---|---|
+| `ex45` | EXAONE-4.5-33B | LG AI연구원 · 2026-04-04 | dense 33B, 네이티브 비전-언어(VLM) | Q4_K_M · 18.7GiB + mmproj 2.4GiB | b11701 | 11월 대회 생성 9.7 t/s | 실측 있음 |
+| `tiel` | Cyber-Tiel-Coder-35B-A3B | peculiar-ragdoll · GGUF 2026-08-31 | MoE 3B 활성 | UD-Q4_K_M · 20.6GiB + MTP 1.4GiB | b11701 | 11월 대회 생성 52.6 t/s | 실측 있음 |
+| `rip` | Ripple-65B Preview | Ricursive Intelligence · 2026-11-04 | dense 65B | AD-Q4_K_M · 37.6GiB | b12167 이상 필요(PR #31692) | 생성 5.2 t/s · 읽기 138 t/s · GTT 43.1G (b12604) | 실측 있음 |
+| `nsv` | NVIDIA Nemotron 3.5 Super-VL 120B-A12B | NVIDIA · GGUF 2026-10-14 | 하이브리드 Mamba-Transformer MoE | UD-IQ3_XXS · 3조각 55.7GiB | b11701 | 생성 20.5 t/s · 읽기 305 t/s · 64K 에서 GTT 54.9G (2026-11-30) | 실측 있음 |
+| `ms4` | Mistral Small 4 119B | Mistral AI · 2026-03-17(GGUF) | 119B (arch mistral4) | UD-IQ3_S · 41.4GiB + mmproj F16 0.8GiB | 미확인 | — | 받음 · 로드 시험 전 |
+| `rip5` | Ripple-65B Preview (Q5) | Ricursive Intelligence · 2026-11-04 | dense 65B | AD-Q5_K_M · 44.6GiB | b12167 이상 필요 | — | 받음 · 로드 시험 전 |
+| `glm` | GLM-5.3-Flash Coder RCO-152E | Z.ai(원본) · lapadatbogdan(가지치기) · 2026-10-13 | 원본 321B-A18B 에서 전문가 152/288 만 남긴 ~170B-A17B 코딩 특화판 | IQ2_XXS-downIQ2_S · 2조각 47.3GiB | 미확인 | — | 받음 · 로드 시험 전 |
+| `raon` | Raon-1 mini | KRAFTON · 2026-11-24 | 28.8B-A4.3B MoE | Q8_0 · 28.6GiB | 미확인(새 구조) | — | 받음 · 로드 시험 전 |
+| `flint` | Flint 1.1 | Recursive · 2026-12-02 | 39.8B-A2.5B MoE | Q8_0 · 39.4GiB | 미확인 | — | 받음 · 로드 시험 전 |
+| `hcx` | HyperCLOVA X SEED Think 32B | NAVER · GGUF 2026-01-13 | dense 33B 생각 모델 | Q4_K_M · 19.9GiB + mmproj 1.3GiB | 미확인 | — | 받음 · 로드 시험 전 |
+| `solar` | Solar Open 2 250B-A15B | Upstage · 2026-07-23(GGUF) | 250B-A15B MoE | IQ1_M · 2조각 56.3GiB | 미확인 | — | 받는 중 (12-04 새벽 완료 예정) |
+| `orn122` | Ornith-1.5-122B | ornith-ai · 2026-10-16 | 125B MoE | UD-IQ3_XXS · 46.1GiB | 미확인(orn 과 같은 구조면 b11701) | — | 받는 중 (12-04 새벽 완료 예정) |
+| `ling` | Ling-3.0-flash | inclusionAI · 2026-08-02 | 124B-A5.1B MoE(1/64 희소) | AD-IQ2_M · 2조각 45.7GiB | 🔴 KDA 지원 시험 필요 | — | 받는 중 (12-04 새벽 완료 예정) |
+| `ink` | Inkling 2 Mini | Thinking Machines · 2026-11-17 | 26.4B MoE | UD-Q8_K_XL · 21.3GiB + mmproj F16 0.6GiB | 미확인(층 반복 구조) | — | 받는 중 (12-04 새벽 완료 예정) |
+| `g31` | Gemma 4 31B it | Google · 2026-03-11 | dense 31B | Q8_0 · 30.4GiB + mmproj F16 1.1GiB + MTP 초안 0.5GiB | 미확인 | — | 받는 중 (12-04 새벽 완료 예정) |
+| `g26` | Gemma 4 26B-A4B it | Google · 2026-03-11 | 26B MoE | 공식 QAT q4_0 · 13.4GiB + mmproj 1.1GiB | 미확인 | — | 받는 중 (12-04 새벽 완료 예정) |
+| `nlt` | NVIDIA Nemotron 3.5 Lightning 30B-A3B | NVIDIA · 2026-08-01 | 30B-A3B 하이브리드 Mamba MoE | Q8_0 · 31.3GiB + MTP 초안 2.0GiB | 미확인 | — | 받는 중 (12-04 새벽 완료 예정) |
+| `gran` | IBM Granite 4.2 30B | IBM · 2026-08-07 | dense 30B 추론 모델 | Q8_0 · 29.0GiB | 미확인 | — | 받는 중 (12-04 새벽 완료 예정) |
+| `sage` | Sage-A1.5 | InternScience · 2026-10-15 | 36B | Q8_0 · 35.2GiB + mmproj 0.8GiB | 미확인 | — | 받는 중 (12-04 새벽 완료 예정) |
+| `dsv` | DeepSeek-V4.1-Flash-1017 | DeepSeek(원본) · ISTA-DASLab(압축) · 2026-10-17 | 전체 763B | GSQ-RCO IQ1_M(1.75bpw) · 본체 5조각 112.4GiB + Engram(IQ4_NL) 103.0GiB = 215.4GiB | b11870 이상 필요 | — | 받는 중 (12-04 새벽 완료 예정) |
+
+## ex45 - EXAONE-4.5-33B
+
+| 항목 | 내용 |
+|---|---|
+| opencode 표시 이름 | EXAONE-4.5-33B | Q4_K_M + Vision |
+| 만든 곳 | LG AI연구원 |
+| 공개일 | 2026-04-04 |
+| 라이선스 | EXAONE 라이선스(저장소 표기 other/exaone — 상업 이용 조건 확인) |
+| 구조 | dense 33B, 네이티브 비전-언어(VLM) · 한국어 강점 |
+| 양자화 · 크기 | Q4_K_M · 18.7GiB + mmproj 2.4GiB |
+| 파일 · sha256 앞 16자리 |  |
+| 출처 | https://huggingface.co/LGAI-EXAONE/EXAONE-4.5-33B-GGUF |
+| 가속 | 없음 |
+| 문맥 | 64K |
+| 엔진 | b11701 |
+| 실측 | 11월 대회 생성 9.7 t/s |
+| 상태 | 실측 있음 |
+| 메모 | 한국어 모델 비교용. 속도가 느린 편(dense 33B). |
+
+## tiel - Cyber-Tiel-Coder-35B-A3B
+
+| 항목 | 내용 |
+|---|---|
+| opencode 표시 이름 | Cyber-Tiel-Coder-35B-A3B | UD-Q4_K_M + MTP |
+| 만든 곳 | peculiar-ragdoll |
+| 공개일 | GGUF 2026-08-31 |
+| 라이선스 | MIT |
+| 구조 | MoE 3B 활성 · Ornith-1.5-35B-A3B 의 abliterated(거부 제거) 코딩 파생 |
+| 양자화 · 크기 | UD-Q4_K_M · 20.6GiB + MTP 1.4GiB |
+| 파일 · sha256 앞 16자리 |  |
+| 출처 | https://huggingface.co/peculiar-ragdoll/Cyber-Tiel-Coder-35B-A3B-GGUF-MTP |
+| 가속 | MTP(draft-mtp) |
+| 문맥 | 256K (c = 262144) |
+| 엔진 | b11701 |
+| 실측 | 11월 대회 생성 52.6 t/s |
+| 상태 | 실측 있음 |
+| 메모 | 문맥 256K 로 띄우는 유일한 모델. 거부 제거 모델이라 출력 검토 책임은 사용자에게 있다. |
+
+## rip - Ripple-65B Preview
+
+| 항목 | 내용 |
+|---|---|
+| opencode 표시 이름 | Ripple-65B Preview (dense) | AD-Q4_K_M [needs llama.cpp b12604] |
+| 만든 곳 | Ricursive Intelligence |
+| 공개일 | 2026-11-04 |
+| 라이선스 | Apache-2.0 |
+| 구조 | dense 65B · 에이전트 코딩용 |
+| 양자화 · 크기 | AD-Q4_K_M · 37.6GiB |
+| 파일 · sha256 앞 16자리 | main `Ripple-65B-Preview-AD-Q4_K_M.gguf` 37.6GiB · `9016e260f93992f0` |
+| 출처 | https://huggingface.co/AtomicChat/Ripple-65B-Preview-GGUF |
+| 가속 | 없음 |
+| 문맥 | 64K |
+| 엔진 | **b12167 이상 필요**(PR #31692) — router 의 b11701 로는 로드 실패 |
+| 실측 | 생성 5.2 t/s · 읽기 138 t/s · GTT 43.1G (b12604) |
+| 상태 | 실측 있음 |
+| 메모 | dense 65B 라 이 서버에선 매우 느리다. router 엔진을 올리기 전까지는 별도 실행 필요. |
+
+## nsv - NVIDIA Nemotron 3.5 Super-VL 120B-A12B
+
+| 항목 | 내용 |
+|---|---|
+| opencode 표시 이름 | NVIDIA Nemotron 3.5 Super-VL 120B-A12B | UD-IQ3_XXS [needs 59GiB GTT] |
+| 만든 곳 | NVIDIA |
+| 공개일 | GGUF 2026-10-14 |
+| 라이선스 | OpenMDW-1.1 |
+| 구조 | 하이브리드 Mamba-Transformer MoE · 12B 활성 |
+| 양자화 · 크기 | UD-IQ3_XXS · 3조각 55.7GiB (MTP 층은 b11701 이 무시, mmproj 안 씀) |
+| 파일 · sha256 앞 16자리 | main-1of3 `NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-UD-IQ3_XXS-00001-of-00003.gguf` 0.0GiB · `01150188b68c1ebf`<br>main-2of3 `NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-UD-IQ3_XXS-00002-of-00003.gguf` 46.6GiB · `fbf889020bf9effe`<br>main-3of3 `NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-UD-IQ3_XXS-00003-of-00003.gguf` 9.1GiB · `e69358032031aa6d` |
+| 출처 | https://huggingface.co/unsloth/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-GGUF |
+| 가속 | 없음 |
+| 문맥 | 64K |
+| 엔진 | b11701 |
+| 실측 | 생성 20.5 t/s · 읽기 305 t/s · 64K 에서 GTT 54.9G (2026-11-30) |
+| 상태 | 실측 있음 |
+| 메모 | **GTT 59GiB 부팅이 필요**하다(기본 56GiB 로는 안 들어감) — [hardware.md](hardware.md). 기본값(cache-ram 8G·체크포인트 32개)이면 RAM 이 불어 OOM → `cache-ram = 0` · `ctx-checkpoints = 8`. |
+
+## ms4 - Mistral Small 4 119B
+
+| 항목 | 내용 |
+|---|---|
+| opencode 표시 이름 | Mistral Small 4 119B | UD-IQ3_S + Vision |
+| 만든 곳 | Mistral AI |
+| 공개일 | 2026-03-17(GGUF) |
+| 라이선스 | Apache-2.0 |
+| 구조 | 119B (arch mistral4) · 이미지 입력 · 생각 기본 꺼짐(reasoning_effort none/high) |
+| 양자화 · 크기 | UD-IQ3_S · 41.4GiB + mmproj F16 0.8GiB |
+| 파일 · sha256 앞 16자리 | main `Mistral-Small-4-119B-2603-UD-IQ3_S.gguf` 41.4GiB · `c56fdf063ad8c215`<br>mmproj `mmproj-F16.gguf` 0.8GiB · `8afb53096537664e` |
+| 출처 | https://huggingface.co/unsloth/Mistral-Small-4-119B-2603-GGUF |
+| 가속 | 없음 |
+| 문맥 | 64K |
+| 엔진 | 미확인 |
+| 실측 | 아직 없음 — 로드 시험 후 기록 |
+| 상태 | 받음 · 로드 시험 전 |
+| 메모 | 공식 권장 temp 0~0.7 → 0.7. |
+
+## rip5 - Ripple-65B Preview (Q5)
+
+| 항목 | 내용 |
+|---|---|
+| opencode 표시 이름 | Ripple-65B Preview (dense) | AD-Q5_K_M [needs llama.cpp b12604] |
+| 만든 곳 | Ricursive Intelligence |
+| 공개일 | 2026-11-04 |
+| 라이선스 | Apache-2.0 |
+| 구조 | dense 65B |
+| 양자화 · 크기 | AD-Q5_K_M · 44.6GiB |
+| 파일 · sha256 앞 16자리 | main `Ripple-65B-Preview-AD-Q5_K_M.gguf` 44.6GiB · `f5dff4fa567d88de` |
+| 출처 | https://huggingface.co/AtomicChat/Ripple-65B-Preview-GGUF |
+| 가속 | 없음 |
+| 문맥 | 64K |
+| 엔진 | **b12167 이상 필요** — rip 과 같음 |
+| 실측 | 아직 없음 — 로드 시험 후 기록 |
+| 상태 | 받음 · 로드 시험 전 |
+| 메모 | rip 보다 한 단계 높은 양자화. rip 과 품질 차이를 비교해 하나만 남길 후보. |
+
+## glm - GLM-5.3-Flash Coder RCO-152E
+
+| 항목 | 내용 |
+|---|---|
+| opencode 표시 이름 | GLM-5.3-Flash Coder RCO-152E 170B-A17B | IQ2_XXS-downIQ2_S |
+| 만든 곳 | Z.ai(원본) · lapadatbogdan(가지치기) |
+| 공개일 | 2026-10-13 |
+| 라이선스 | MIT |
+| 구조 | 원본 321B-A18B 에서 전문가 152/288 만 남긴 ~170B-A17B 코딩 특화판 · 루프 방지 미세조정 포함 |
+| 양자화 · 크기 | IQ2_XXS-downIQ2_S · 2조각 47.3GiB |
+| 파일 · sha256 앞 16자리 | main-1of2 `GLM-5.3-Flash-Coder-RCO-152E-IQ2_XXS-downIQ2_S-00001-of-00002.gguf` 44.5GiB · `5d920a285e9ef7f8`<br>main-2of2 `GLM-5.3-Flash-Coder-RCO-152E-IQ2_XXS-downIQ2_S-00002-of-00002.gguf` 2.8GiB · `44c59644d9e37b50` |
+| 출처 | https://huggingface.co/lapadatbogdan/GLM-5.3-Flash-Coder-RCO-152E-GGUF |
+| 가속 | 없음 |
+| 문맥 | 64K |
+| 엔진 | 미확인 |
+| 실측 | 아직 없음 — 로드 시험 후 기록 |
+| 상태 | 받음 · 로드 시험 전 |
+| 메모 | 제작자 표: Q8 대비 top-token 일치 88.3% · IFEval 83→71. 11-21 에 원본 321B 를 IQ1_M 으로 올렸을 때는 한국어·코드가 무너졌다 — 이번엔 가지치기+2비트. |
+
+## raon - Raon-1 mini
+
+| 항목 | 내용 |
+|---|---|
+| opencode 표시 이름 | KRAFTON Raon-1 mini 28.8B-A4.3B | Q8_0 |
+| 만든 곳 | KRAFTON |
+| 공개일 | 2026-11-24 |
+| 라이선스 | Apache-2.0 |
+| 구조 | 28.8B-A4.3B MoE · Raon Delta Attention 18층 + MLA 7층 하이브리드 · 생각 강도 6단계 · 문맥 262144 |
+| 양자화 · 크기 | Q8_0 · 28.6GiB (+DFlash2 초안 0.7GiB 받아 둠) |
+| 파일 · sha256 앞 16자리 | main `raon-1-mini-Q8_0.gguf` 28.6GiB · `8314a4282661ba31`<br>draft `dflash-raon-1-mini-Q8_0.gguf` 0.7GiB · `7ddb422341cb3ae9` |
+| 출처 | https://huggingface.co/KRAFTON/Raon-1-mini-gguf |
+| 가속 | DFlash2 초안 — 엔진 지원 확인 후 연결 |
+| 문맥 | 64K |
+| 엔진 | 미확인(새 구조) |
+| 실측 | 아직 없음 — 로드 시험 후 기록 |
+| 상태 | 받음 · 로드 시험 전 |
+| 메모 | 한국어·에이전트 강점, OpenCode 지원을 카드에 명시. |
+
+## flint - Flint 1.1
+
+| 항목 | 내용 |
+|---|---|
+| opencode 표시 이름 | Recursive Flint 1.1 39.8B-A2.5B | Q8_0 |
+| 만든 곳 | Recursive |
+| 공개일 | 2026-12-02 |
+| 라이선스 | Apache-2.0 |
+| 구조 | 39.8B-A2.5B MoE · 코딩 에이전트 전용 |
+| 양자화 · 크기 | Q8_0 · 39.4GiB |
+| 파일 · sha256 앞 16자리 | main `flint-v1.1-Q8_0.gguf` 39.4GiB · `32f914d5bc3c8762` |
+| 출처 | https://huggingface.co/unsloth/flint-v1.1-GGUF |
+| 가속 | 없음 |
+| 문맥 | 64K |
+| 엔진 | 미확인 |
+| 실측 | 아직 없음 — 로드 시험 후 기록 |
+| 상태 | 받음 · 로드 시험 전 |
+| 메모 | 카드: Terminal-Bench 2.1 64.5%. 권장 temp 1.0 · top_p 0.95 · top_k 20. |
+
+## hcx - HyperCLOVA X SEED Think 32B
+
+| 항목 | 내용 |
+|---|---|
+| opencode 표시 이름 | NAVER HyperCLOVA X SEED Think 32B | Q4_K_M + Vision |
+| 만든 곳 | NAVER |
+| 공개일 | GGUF 2026-01-13 |
+| 라이선스 | HyperCLOVA X SEED 라이선스(저장소 표기 other/hyperclovax-seed) |
+| 구조 | dense 33B 생각 모델 · 이미지 입력 · 한국어 |
+| 양자화 · 크기 | Q4_K_M · 19.9GiB + mmproj 1.3GiB (공식 GGUF) |
+| 파일 · sha256 앞 16자리 | main `HyperCLOVAX-SEED-Think-32B-Q4_K_M.gguf` 19.9GiB · `36b1004d29744db6`<br>mmproj `mmproj-HyperCLOVAX-SEED-Think-32B-f16.gguf` 1.3GiB · `25f67e2ff4bb9580` |
+| 출처 | https://huggingface.co/naver-ellm/HyperCLOVAX-SEED-Think-32B-GGUF |
+| 가속 | 없음 |
+| 문맥 | 64K |
+| 엔진 | 미확인 |
+| 실측 | 아직 없음 — 로드 시험 후 기록 |
+| 상태 | 받음 · 로드 시험 전 |
+| 메모 | 한국 「모두의 AI」계열 오픈 모델 중 이 서버에 들어가는 것. |
+
+## solar - Solar Open 2 250B-A15B
+
+| 항목 | 내용 |
+|---|---|
+| opencode 표시 이름 | Upstage Solar Open 2 250B-A15B | IQ1_M [experimental, 8K context] |
+| 만든 곳 | Upstage |
+| 공개일 | 2026-07-23(GGUF) |
+| 라이선스 | upstage-solar-license |
+| 구조 | 250B-A15B MoE · 독자 AI 파운데이션 모델(독파모) 사업 |
+| 양자화 · 크기 | IQ1_M · 2조각 56.3GiB |
+| 파일 · sha256 앞 16자리 | main-1of2 `Solar-Open2-250B-IQ1_M-00001-of-00002.gguf` 41.7GiB · `077cfe8193d0ccde`<br>main-2of2 `Solar-Open2-250B-IQ1_M-00002-of-00002.gguf` 14.6GiB · `6be9e3cdfbab9e11` |
+| 출처 | https://huggingface.co/prometheusAIR/Solar-Open2-250B-GGUF |
+| 가속 | 없음 |
+| 문맥 | 8K (c = 8192, 메모리 한도 때문) |
+| 엔진 | 미확인 |
+| 실측 | 아직 없음 — 로드 시험 후 기록 |
+| 상태 | 받는 중 (12-04 새벽 완료 예정) |
+| 메모 | 🔴 실험용. GTT 59GiB 한도 경계선이고 1.75비트라 품질 붕괴 가능(GLM 11-21 선례). |
+
+## orn122 - Ornith-1.5-122B
+
+| 항목 | 내용 |
+|---|---|
+| opencode 표시 이름 | Ornith-1.5-122B | UD-IQ3_XXS |
+| 만든 곳 | ornith-ai |
+| 공개일 | 2026-10-16 |
+| 라이선스 | MIT |
+| 구조 | 125B MoE · orn(35B-A3B)의 큰형 · 활성 수는 카드에 없음 |
+| 양자화 · 크기 | UD-IQ3_XXS · 46.1GiB |
+| 파일 · sha256 앞 16자리 | main `Ornith-1.5-122B-UD-IQ3_XXS.gguf` 46.1GiB · `027a9a480e8bcc60` |
+| 출처 | https://huggingface.co/unsloth/Ornith-1.5-122B-GGUF |
+| 가속 | 없음 |
+| 문맥 | 64K |
+| 엔진 | 미확인(orn 과 같은 구조면 b11701) |
+| 실측 | 아직 없음 — 로드 시험 후 기록 |
+| 상태 | 받는 중 (12-04 새벽 완료 예정) |
+| 메모 | 카드에 SWE-bench·TerminalBench 성적. 평가 샘플링 temp 1.0 · top_p 0.95. |
+
+## ling - Ling-3.0-flash
+
+| 항목 | 내용 |
+|---|---|
+| opencode 표시 이름 | inclusionAI Ling-3.0-flash 124B-A5.1B | AD-IQ2_M |
+| 만든 곳 | inclusionAI |
+| 공개일 | 2026-08-02 |
+| 라이선스 | MIT |
+| 구조 | 124B-A5.1B MoE(1/64 희소) · KDA(Kimi Delta Attention)+MLA 5:1 하이브리드 선형 어텐션 |
+| 양자화 · 크기 | AD-IQ2_M · 2조각 45.7GiB |
+| 파일 · sha256 앞 16자리 | main-1of2 `Ling-3.0-flash-AD-IQ2_M-00001-of-00002.gguf` 41.7GiB · `a1d5bebcc4230491`<br>main-2of2 `Ling-3.0-flash-AD-IQ2_M-00002-of-00002.gguf` 4.1GiB · `c01b835b03e6b4b5` |
+| 출처 | https://huggingface.co/AtomicChat/Ling-3.0-flash-GGUF |
+| 가속 | 없음 |
+| 문맥 | 64K |
+| 엔진 | 🔴 KDA 지원 시험 필요 |
+| 실측 | 아직 없음 — 로드 시험 후 기록 |
+| 상태 | 받는 중 (12-04 새벽 완료 예정) |
+| 메모 | 활성 5.1B 라 빠를 것으로 기대. 2.x비트라 품질 확인 필요. 카드 기본 temp 0.6 · top_p 0.95 · top_k 20. |
+
+## ink - Inkling 2 Mini
+
+| 항목 | 내용 |
+|---|---|
+| opencode 표시 이름 | Thinking Machines Inkling 2 Mini 26B | UD-Q8_K_XL + Vision |
+| 만든 곳 | Thinking Machines |
+| 공개일 | 2026-11-17 |
+| 라이선스 | Apache-2.0 |
+| 구조 | 26.4B MoE · 24층 중 가운데 12층을 3번 반복(유효 활성 약 5.4B) · 로컬/전역 혼합 어텐션 · 이미지 입력 · 문맥 최대 1M |
+| 양자화 · 크기 | UD-Q8_K_XL · 21.3GiB + mmproj F16 0.6GiB |
+| 파일 · sha256 앞 16자리 | main `Inkling-2-Mini-UD-Q8_K_XL.gguf_file` 21.3GiB · `2da51788d43a17e1`<br>mmproj `mmproj-F16.gguf` 0.6GiB · `3bff75ffeb2d6e03` |
+| 출처 | https://huggingface.co/unsloth/Inkling-2-Mini-GGUF |
+| 가속 | 없음 |
+| 문맥 | 64K |
+| 엔진 | 미확인(층 반복 구조) |
+| 실측 | 아직 없음 — 로드 시험 후 기록 |
+| 상태 | 받는 중 (12-04 새벽 완료 예정) |
+| 메모 | 11월 공개 직후 GGUF 다운로드 수 최상위권. |
+
+## g31 - Gemma 4 31B it
+
+| 항목 | 내용 |
+|---|---|
+| opencode 표시 이름 | Google Gemma 4 31B | Q8_0 + Vision + MTP |
+| 만든 곳 | Google |
+| 공개일 | 2026-03-11 |
+| 라이선스 | Apache-2.0 |
+| 구조 | dense 31B · 이미지 입력 · 문맥 256K · 140개 언어 |
+| 양자화 · 크기 | Q8_0 · 30.4GiB + mmproj F16 1.1GiB + MTP 초안 0.5GiB |
+| 파일 · sha256 앞 16자리 | draft `mtp-gemma-4-31B-it.gguf` 0.5GiB · `5ae8b0117bed601e`<br>main `gemma-4-31B-it-Q8_0.gguf` 30.4GiB · `d5808e5874e660a8`<br>mmproj `mmproj-F16.gguf` 1.1GiB · `6edcca228213c28d` |
+| 출처 | https://huggingface.co/unsloth/gemma-4-31B-it-GGUF |
+| 가속 | MTP(draft-mtp) — 로드 시험 때 동작 확인 |
+| 문맥 | 64K |
+| 엔진 | 미확인 |
+| 실측 | 아직 없음 — 로드 시험 후 기록 |
+| 상태 | 받는 중 (12-04 새벽 완료 예정) |
+| 메모 | dense 라 느리지만 Q8 품질. 범용 기준선 후보. |
+
+## g26 - Gemma 4 26B-A4B it
+
+| 항목 | 내용 |
+|---|---|
+| opencode 표시 이름 | Google Gemma 4 26B-A4B | QAT q4_0 + Vision |
+| 만든 곳 | Google |
+| 공개일 | 2026-03-11 |
+| 라이선스 | Apache-2.0 |
+| 구조 | 26B MoE · 4B 활성 · 이미지 입력 |
+| 양자화 · 크기 | 공식 QAT q4_0 · 13.4GiB + mmproj 1.1GiB |
+| 파일 · sha256 앞 16자리 | mmproj `gemma-4-26B-it-mmproj.gguf` 1.1GiB · `a359953a076b877d`<br>main `gemma-4-26B_q4_0-it.gguf` 13.4GiB · `3eca3b8f6d7baf21` |
+| 출처 | https://huggingface.co/google/gemma-4-26B-A4B-it-qat-q4_0-gguf |
+| 가속 | 없음 |
+| 문맥 | 64K |
+| 엔진 | 미확인 |
+| 실측 | 아직 없음 — 로드 시험 후 기록 |
+| 상태 | 받는 중 (12-04 새벽 완료 예정) |
+| 메모 | 양자화를 염두에 두고 학습한(QAT) 공식 4비트. 작고 빠른 기준선. |
+
+## nlt - NVIDIA Nemotron 3.5 Lightning 30B-A3B
+
+| 항목 | 내용 |
+|---|---|
+| opencode 표시 이름 | NVIDIA Nemotron 3.5 Lightning 30B-A3B | Q8_0 + MTP |
+| 만든 곳 | NVIDIA |
+| 공개일 | 2026-08-01 |
+| 라이선스 | OpenMDW-1.1 |
+| 구조 | 30B-A3B 하이브리드 Mamba MoE · 문맥 최대 1M · NVFP4 사전학습 |
+| 양자화 · 크기 | Q8_0 · 31.3GiB + MTP 초안 2.0GiB (ggml-org 공식 변환) |
+| 파일 · sha256 앞 16자리 | main `NVIDIA-Nemotron-3.5-Lightning-30B-A3B-Q8_0.gguf` 31.3GiB · `dad34ec5cb8da314`<br>draft `mtp-NVIDIA-Nemotron-3.5-Lightning-30B-A3B-Q8_0.gguf` 2.0GiB · `8e17ea2a31a805ee` |
+| 출처 | https://huggingface.co/ggml-org/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF |
+| 가속 | MTP(draft-mtp) |
+| 문맥 | 64K |
+| 엔진 | 미확인 |
+| 실측 | 아직 없음 — 로드 시험 후 기록 |
+| 상태 | 받는 중 (12-04 새벽 완료 예정) |
+| 메모 | bolt·nsv 와 같은 집안. 하이브리드 Mamba 라 nsv 처럼 `cache-ram = 0` · `ctx-checkpoints = 8`. 카드 권장 temp 1.0 · top_p 0.95. |
+
+## gran - IBM Granite 4.2 30B
+
+| 항목 | 내용 |
+|---|---|
+| opencode 표시 이름 | IBM Granite 4.2 30B | Q8_0 |
+| 만든 곳 | IBM |
+| 공개일 | 2026-08-07 |
+| 라이선스 | Apache-2.0 |
+| 구조 | dense 30B 추론 모델 · 문맥 512K · 한국어 지원 명시 |
+| 양자화 · 크기 | Q8_0 · 29.0GiB (공식 GGUF) |
+| 파일 · sha256 앞 16자리 | main `granite-4.2-30b-Q8_0.gguf` 29.0GiB · `005b0933353e9ba2` |
+| 출처 | https://huggingface.co/ibm-granite/granite-4.2-30b-GGUF |
+| 가속 | 없음 |
+| 문맥 | 64K |
+| 엔진 | 미확인 |
+| 실측 | 아직 없음 — 로드 시험 후 기록 |
+| 상태 | 받는 중 (12-04 새벽 완료 예정) |
+| 메모 | 카드가 모든 작업에 temp 1.0 · top_p 0.95 를 필수로 권장. |
+
+## sage - Sage-A1.5
+
+| 항목 | 내용 |
+|---|---|
+| opencode 표시 이름 | InternScience Sage-A1.5 36B | Q8_0 |
+| 만든 곳 | InternScience |
+| 공개일 | 2026-10-15 |
+| 라이선스 | Apache-2.0 |
+| 구조 | 36B · Qwen3.6-35B-A3B 기반 과학 연구 에이전트 · 병렬 서브에이전트 · 문맥 256K |
+| 양자화 · 크기 | Q8_0 · 35.2GiB + mmproj 0.8GiB (공식 GGUF) |
+| 파일 · sha256 앞 16자리 | main `Sage-A1.5-Q8_0.gguf` 35.2GiB · `f7247f6faef3f6c6`<br>mmproj `Sage-A1.5-mmproj.gguf` 0.8GiB · `51cd4410057e8dc4` |
+| 출처 | https://huggingface.co/InternScience/Sage-A1.5-Q8_0-GGUF |
+| 가속 | 없음 |
+| 문맥 | 64K |
+| 엔진 | 미확인 |
+| 실측 | 아직 없음 — 로드 시험 후 기록 |
+| 상태 | 받는 중 (12-04 새벽 완료 예정) |
+| 메모 | 평가 샘플링 temp 1.0 · top_p 0.95. |
+
+## dsv - DeepSeek-V4.1-Flash-1017
+
+| 항목 | 내용 |
+|---|---|
+| opencode 표시 이름 | DeepSeek-V4.1-Flash-1017 763B | GSQ-RCO IQ1_M [experimental, run dsv-run.sh] |
+| 만든 곳 | DeepSeek(원본) · ISTA-DASLab(압축) |
+| 공개일 | 2026-10-17 |
+| 라이선스 | MIT |
+| 구조 | 전체 763B · MoE 전문가 384개 중 토큰당 6개 · 40층 · Engram 조회표 196.6B 파라미터 · 문맥 최대 1M |
+| 양자화 · 크기 | GSQ-RCO IQ1_M(1.75bpw) · 본체 5조각 112.4GiB + Engram(IQ4_NL) 103.0GiB = 215.4GiB |
+| 파일 · sha256 앞 16자리 | main-1of6 `DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ1_M-00001-of-00006.gguf` 0.0GiB · `3e8ddd11441edd4b`<br>main-2of6 `DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ1_M-00002-of-00006.gguf` 36.6GiB · `be4ceb1caf1bed28`<br>main-3of6 `DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ1_M-00003-of-00006.gguf` 36.0GiB · `758c66ba65236e8c`<br>main-4of6 `DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ1_M-00004-of-00006.gguf` 37.0GiB · `04a5bea2b38eb576`<br>main-5of6 `DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ1_M-00005-of-00006.gguf` 2.8GiB · `7c8dbee99890f05d`<br>engram(6of6) `DeepSeek-V4.1-Flash-Engram-IQ4_NL.gguf` 103.0GiB · `3dac4c54893ad7aa` |
+| 출처 | https://huggingface.co/ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-GGUF |
+| 가속 | 없음 |
+| 문맥 | 16K (c = 16384) |
+| 엔진 | **b11870 이상 필요** — router 의 b11701 로는 못 연다 → `server/dsv-run.sh`(b12604) 로 단독 실행 |
+| 실측 | 아직 없음 — 로드 시험 후 기록 |
+| 상태 | 받는 중 (12-04 새벽 완료 예정) |
+| 메모 | 🔴 이 서버 최대 도전. 본체가 GPU 한도의 2배라 위쪽 층(16~39) 전문가를 mmap(디스크)에 두고 읽는다 — 외장 SSD 에서는 초당 1토큰 안팎 이하 예상. Engram 은 토큰당 한 줄만 읽어 RAM·VRAM 이 필요 없다. 제작자 표 기준 IQ1_M 이 원본의 98.7%(AIME25·GPQA-D·LCB v6). |
+
+---
+
 ## 받아 봤지만 쓰지 않는 모델 / 검토 후 제외
 
 `q38`(Qwen3.8-27B), `ff`(Flash-Next 전체판), `aw`(AgentWorld)는 비교용으로 router 에 남아 있어 위 카탈로그에 있다. 아래는 router 에 올리지 않은 모델이다.
 
 | 모델 | 사유 |
 |---|---|
-| GLM-5.3-Flash (321B) | 64GB 에 들어가지 않는다. |
-| Nemotron 3 Super (120B) | 4비트로도 64GB 이상이 필요하다. |
-| Nemotron 3.5 Super-VL (120B, 활성 12B) | IQ1_M 으로도 46GB 인 데다 활성이 커서 제외. |
+| GLM-5.3-Flash 원본 (321B) | 2026-11-21 에 IQ1_M(1.8비트, 70.7GB)으로 올려 봤다. 로드·생성(9~11 t/s)은 되지만 한국어는 반복·붕괴, 코드는 「다시 생각」 루프로 끝을 못 냈다 → 삭제. 대신 전문가를 가지치기한 170B 판(`glm`)을 쓴다. |
+| Nemotron 3 Super (120B) | 4비트로도 64GB 이상이 필요하다. 후속 3.5 Super-VL 은 `nsv` 로 들어왔다. |
 | Muse Spark Open (816B) | 크기가 64GB 장비 범위를 크게 넘는다. |
-| Cyber-Tiel | Ornith 의 abliterated 파생 모델 - 후보 조사에서 제외. |
+| Tencent Hy4-flash (220B-A12B) | 가장 작은 GGUF 가 100.7GiB(IQ2_XXS). 조회표 같은 우회 장치가 없어 제외(12-03 조사). |
+| Darwin-180B (한국어 지원) | 가장 작은 GGUF 가 103.7GiB(Q4_K_XL). 제외(12-03 조사). |
+| GLM-5.3 (753B) | 가장 작은 GGUF 가 201.8GiB(IQ1_S). 거의 전부를 디스크에서 읽어야 해 `dsv` 결과를 본 뒤 판단. |
 | Nemotron 3 Ultra (550B-A55B) | 이 서버에서 돌리지 않는다. opencode 의 외부 무료 제공자로 한 번 써 봤을 뿐이다(테트리스: 정육면체를 이어 붙인 진짜 3D 블록이 나왔지만 회전 불가). 코드가 밖으로 나가므로 설치 스크립트는 외부 제공자를 꺼 둔다 - [troubleshooting.md](troubleshooting.md#외부-제공자가-켜져-있어-코드가-밖으로-나간다). |
 | Meta Llama 계열 | Llama 4(2025-04) 이후 신작이 없다. Meta 의 에이전트 모델은 Muse Glimmer(`mg`)다. |
 

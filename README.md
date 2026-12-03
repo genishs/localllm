@@ -13,8 +13,9 @@ AMD Strix Halo 리눅스 서버에서 llama.cpp 를 router 모드로 돌리고, 
 Windows PC                                   Strix Halo 서버
  opencode  --HTTP /v1 + API 키-->  :8080  llama-server (router 모드, llama.cpp b11701 / Vulkan)
  (provider "halo")                          └ 요청의 model 이름으로 모델 선택 (한 번에 1개, 교체 17~80초)
-                                              26종: cn q36 ex45 tiel mg orn mel bolt lfm mcv / fn ff q38 aw c7 c7r c1
+                                              35종: cn q36 ex45 tiel mg orn mel bolt lfm mcv / fn ff q38 aw c7 c7r c1
                                               + rip nsv (11월) · ms4 rip5 glm raon flint hcx solar (12월, 로드 시험 전)
+                                              + orn122 ling ink g31 g26 nlt gran sage dsv (12월, 받는 중)
 ```
 
 - **서버**: llama.cpp b11701(공식 사전빌드, Vulkan 백엔드)의 router 모드. AMD Strix Halo / Radeon 8060S, 64GB 통합 메모리 중 56GB 를 GPU 공유 메모리(GTT)로 쓴다. 포트 8080, API 키 인증, 모델은 한 번에 하나만 올리고 요청의 `model` 이름에 따라 자동 교체한다.
@@ -77,9 +78,10 @@ bash install.sh
 5. 작업 폴더 선택 + 실행 스크립트(Windows: `opencode-local.bat` / Linux: `~/.local/bin/opencode-local`, 데스크톱 바로가기).
 6. 사용법 안내, 바로 시작할지 묻기.
 
-## 15개 모델
+## 모델 35종
 
-서버(router)에서 고를 수 있는 모델 전부. 앞의 8종(`cn` `q36` `mg` `orn` `mel` `bolt` `lfm` `mcv`)이 일반 사용 후보(`mcv` 는 이미지·영상용), 나머지 7종(`fn` `ff` `q38` `aw` `c7` `c7r` `c1`)은 실험·비교·기준선용이다. 15종 모두 표준 시험을 마쳤다.
+서버(router)에서 고를 수 있는 모델 전부. 아래 표의 15종은 2026-10-17 표준 시험을 마친 모델이다. 앞의 8종(`cn` `q36` `mg` `orn` `mel` `bolt` `lfm` `mcv`)이 일반 사용 후보(`mcv` 는 이미지·영상용), 나머지 7종(`fn` `ff` `q38` `aw` `c7` `c7r` `c1`)은 실험·비교·기준선용이다.
+11~12월에 추가한 20종은 [그 아래 표](#11-12월에-추가한-20종)에 있다.
 
 | 약어 | 풀네임 | 발표처(공개) | 파라미터(전체·활성) | 필요 메모리(파일) | 실측 점유(GTT) | 특징 |
 |---|---|---|---|---|---|---|
@@ -102,6 +104,37 @@ bash install.sh
 - 공개일은 제작사의 첫 Hugging Face 저장소 생성일 기준이다. 생성 속도와 GTT 는 표준 시험(2026-10-17, llama.cpp b11701, 같은 하네스 · GPU · 단독 실행)의 값이다. 표준 시험의 채점은 확률적이라 통과 횟수로 적었고(표본 2~3회), 평가는 직접 플레이해 본 판정이며 n=1이다.
 - 서버 엔진을 b11539 에서 b11701 로 올렸다(`bolt` 와 `mcv` 가 필요로 한다). 같은 모델의 속도는 두 엔진에서 거의 같았지만 `mel` 만 4~5배 느려졌다. 원인은 llama.cpp PR #30584(Mellum 정밀도 처리)로 밝혀졌다 - 퍼플렉서티는 두 엔진에서 같아서 이 서버에서는 속도만 잃는다([엔진 비교와 원인](docs/benchmarks.md#mel-이-b11701-에서-45배-느려진-이유)). `mel` 을 주로 쓰면 b11539 가 안전하고, `bolt`·`mcv` 를 쓰려면 b11701 이어야 한다(엔진은 router 단위).
 - 함수 벤치(테트리스 함수 6문제)는 거의 모두 6/6 이라 모델 차이가 보이지 않았다 - 차이는 끝까지 만든 결과물을 사람이 돌려 볼 때 드러났다.
+
+
+### 11-12월에 추가한 20종
+
+대부분 **로드 시험 전**이다. 구조·라이선스·파일·sha256·주의점은 [docs/models.md](docs/models.md#2026-1112-에-추가한-모델-20종)에 모델마다 적었다.
+
+| 약어 | 풀네임 | 만든 곳 · 공개 | 구조 | 양자화 · 크기 | 상태 |
+|---|---|---|---|---|---|
+| `ex45` | EXAONE-4.5-33B | LG AI연구원 · 2026-04-04 | dense 33B, 네이티브 비전-언어(VLM) | Q4_K_M · 18.7GiB + mmproj 2.4GiB | 실측 있음 — 11월 대회 생성 9.7 t/s |
+| `tiel` | Cyber-Tiel-Coder-35B-A3B | peculiar-ragdoll · GGUF 2026-08-31 | MoE 3B 활성 | UD-Q4_K_M · 20.6GiB + MTP 1.4GiB | 실측 있음 — 11월 대회 생성 52.6 t/s |
+| `rip` | Ripple-65B Preview | Ricursive Intelligence · 2026-11-04 | dense 65B | AD-Q4_K_M · 37.6GiB | 실측 있음 — 생성 5.2 t/s · 읽기 138 t/s · GTT 43.1G (b12604) |
+| `nsv` | NVIDIA Nemotron 3.5 Super-VL 120B-A12B | NVIDIA · GGUF 2026-10-14 | 하이브리드 Mamba-Transformer MoE | UD-IQ3_XXS · 3조각 55.7GiB | 실측 있음 — 생성 20.5 t/s · 읽기 305 t/s · 64K 에서 GTT 54.9G (2026-11-30) |
+| `ms4` | Mistral Small 4 119B | Mistral AI · 2026-03-17(GGUF) | 119B (arch mistral4) | UD-IQ3_S · 41.4GiB + mmproj F16 0.8GiB | 로드 시험 전 |
+| `rip5` | Ripple-65B Preview (Q5) | Ricursive Intelligence · 2026-11-04 | dense 65B | AD-Q5_K_M · 44.6GiB | 로드 시험 전 |
+| `glm` | GLM-5.3-Flash Coder RCO-152E | Z.ai(원본) · lapadatbogdan(가지치기) · 2026-10-13 | 원본 321B-A18B 에서 전문가 152/288 만 남긴 ~170B-A17B 코딩 특화판 | IQ2_XXS-downIQ2_S · 2조각 47.3GiB | 로드 시험 전 |
+| `raon` | Raon-1 mini | KRAFTON · 2026-11-24 | 28.8B-A4.3B MoE | Q8_0 · 28.6GiB | 로드 시험 전 |
+| `flint` | Flint 1.1 | Recursive · 2026-12-02 | 39.8B-A2.5B MoE | Q8_0 · 39.4GiB | 로드 시험 전 |
+| `hcx` | HyperCLOVA X SEED Think 32B | NAVER · GGUF 2026-01-13 | dense 33B 생각 모델 | Q4_K_M · 19.9GiB + mmproj 1.3GiB | 로드 시험 전 |
+| `solar` | Solar Open 2 250B-A15B | Upstage · 2026-07-23(GGUF) | 250B-A15B MoE | IQ1_M · 2조각 56.3GiB | 받는 중 |
+| `orn122` | Ornith-1.5-122B | ornith-ai · 2026-10-16 | 125B MoE | UD-IQ3_XXS · 46.1GiB | 받는 중 |
+| `ling` | Ling-3.0-flash | inclusionAI · 2026-08-02 | 124B-A5.1B MoE(1/64 희소) | AD-IQ2_M · 2조각 45.7GiB | 받는 중 |
+| `ink` | Inkling 2 Mini | Thinking Machines · 2026-11-17 | 26.4B MoE | UD-Q8_K_XL · 21.3GiB + mmproj F16 0.6GiB | 받는 중 |
+| `g31` | Gemma 4 31B it | Google · 2026-03-11 | dense 31B | Q8_0 · 30.4GiB + mmproj F16 1.1GiB + MTP 초안 0.5GiB | 받는 중 |
+| `g26` | Gemma 4 26B-A4B it | Google · 2026-03-11 | 26B MoE | 공식 QAT q4_0 · 13.4GiB + mmproj 1.1GiB | 받는 중 |
+| `nlt` | NVIDIA Nemotron 3.5 Lightning 30B-A3B | NVIDIA · 2026-08-01 | 30B-A3B 하이브리드 Mamba MoE | Q8_0 · 31.3GiB + MTP 초안 2.0GiB | 받는 중 |
+| `gran` | IBM Granite 4.2 30B | IBM · 2026-08-07 | dense 30B 추론 모델 | Q8_0 · 29.0GiB | 받는 중 |
+| `sage` | Sage-A1.5 | InternScience · 2026-10-15 | 36B | Q8_0 · 35.2GiB + mmproj 0.8GiB | 받는 중 |
+| `dsv` | DeepSeek-V4.1-Flash-1017 | DeepSeek(원본) · ISTA-DASLab(압축) · 2026-10-17 | 전체 763B | GSQ-RCO IQ1_M(1.75bpw) · 본체 5조각 112.4GiB + Engram(IQ4_NL) 103.0GiB = 215.4GiB | 받는 중 |
+
+- `nsv` 는 GTT 59GiB 부팅이 필요하다. `rip` `rip5` 는 llama.cpp b12167 이상, `dsv` 는 b11870 이상이 필요해 router 엔진(b11701)으로는 열리지 않는다.
+- `dsv`(DeepSeek-V4.1-Flash 763B)는 router 대신 [`server/dsv-run.sh`](server/dsv-run.sh)로 단독 실행한다. 본체가 GPU 한도의 2배라 일부를 디스크에서 읽으며 돌아 매우 느리다(초당 1토큰 안팎 이하 예상).
 
 전체 제원·sha256·router 설정은 [docs/models.md](docs/models.md), 시험 방법과 결과는 [docs/benchmarks.md](docs/benchmarks.md).
 

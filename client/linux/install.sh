@@ -332,7 +332,7 @@ config_path = os.path.expanduser("$CONFIG_FILE")
 server_url = "$URL"
 model_ids = "$MODEL_IDS".split()
 
-# Model metadata table (17 models)
+# Model metadata table (35 models)
 known = {
     "cn":   {"name": "Qwen3-Coder-Next 80B-A3B | Q4_K_M"},
     "q36":  {"name": "Qwen3.6-35B-A3B | UD-Q6_K + MTP"},
@@ -350,7 +350,25 @@ known = {
     "c7r":  {"name": "Qwen2.5-Coder-7B + React LoRA | Q8_0 [32K context]", "context": 32768},
     "c1":   {"name": "Qwen2.5-Coder-1.5B | F16 [32K context]", "context": 32768},
     "ex45": {"name": "EXAONE-4.5-33B | Q4_K_M + Vision"},
-    "tiel": {"name": "Cyber-Tiel-Coder-35B-A3B | UD-Q4_K_M + MTP", "context": 262144}
+    "tiel": {"name": "Cyber-Tiel-Coder-35B-A3B | UD-Q4_K_M + MTP", "context": 262144},
+    "nsv":  {"name": "NVIDIA Nemotron 3.5 Super-VL 120B-A12B | UD-IQ3_XXS [needs 59GiB GTT]"},
+    "rip":  {"name": "Ripple-65B Preview (dense) | AD-Q4_K_M [needs llama.cpp b12604]"},
+    "ms4":  {"name": "Mistral Small 4 119B | UD-IQ3_S + Vision"},
+    "rip5": {"name": "Ripple-65B Preview (dense) | AD-Q5_K_M [needs llama.cpp b12604]"},
+    "glm":  {"name": "GLM-5.3-Flash Coder RCO-152E 170B-A17B | IQ2_XXS-downIQ2_S"},
+    "raon": {"name": "KRAFTON Raon-1 mini 28.8B-A4.3B | Q8_0"},
+    "flint": {"name": "Recursive Flint 1.1 39.8B-A2.5B | Q8_0"},
+    "hcx":  {"name": "NAVER HyperCLOVA X SEED Think 32B | Q4_K_M + Vision"},
+    "solar": {"name": "Upstage Solar Open 2 250B-A15B | IQ1_M [experimental, 8K context]", "context": 8192},
+    "orn122": {"name": "Ornith-1.5-122B | UD-IQ3_XXS"},
+    "ling": {"name": "inclusionAI Ling-3.0-flash 124B-A5.1B | AD-IQ2_M"},
+    "ink": {"name": "Thinking Machines Inkling 2 Mini 26B | UD-Q8_K_XL + Vision"},
+    "g31": {"name": "Google Gemma 4 31B | Q8_0 + Vision + MTP"},
+    "g26": {"name": "Google Gemma 4 26B-A4B | QAT q4_0 + Vision"},
+    "nlt": {"name": "NVIDIA Nemotron 3.5 Lightning 30B-A3B | Q8_0 + MTP"},
+    "gran": {"name": "IBM Granite 4.2 30B | Q8_0"},
+    "sage": {"name": "InternScience Sage-A1.5 36B | Q8_0"},
+    "dsv": {"name": "DeepSeek-V4.1-Flash-1017 763B | GSQ-RCO IQ1_M [experimental, run dsv-run.sh]", "context": 16384}
 }
 
 old = {}
